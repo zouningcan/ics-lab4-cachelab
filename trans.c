@@ -22,7 +22,59 @@ int is_transpose(int M, int N, int A[N][M], int B[M][N]);
 char transpose_submit_desc[] = "Transpose submission";
 void transpose_submit(int M, int N, int A[N][M], int B[M][N])
 {
-}
+    int tmp[8], i, j, row, k;
+
+    if(M == 64 && N == 64){
+        for(i = 0; i < N; i += 8){
+            for(j = 0; j < M; j += 8){
+                for(row = i; row < i + 4; row++){
+                    for(k = 0;k < 8; k++){
+                        tmp[k] = A[row][j + k];
+                    }
+
+                    for(k = 0;k < 4; k++){
+                        B[j + k][row] = tmp[k];
+                        B[j + k][row + 4] = tmp[k + 4];
+                    }
+                }
+
+                for (int col = j; col < j + 4; ++col) {
+                    for (k = 0; k < 4; ++k) {
+                        tmp[k] = A[i + 4 + k][col];
+                        tmp[4 + k] = B[col][i + 4 + k];
+                    }
+                    for (k = 0; k < 4; ++k)
+                        B[col][i + 4 + k] = tmp[k];
+                    for (k = 0; k < 4; ++k)
+                        B[col + 4][i + k] = tmp[4 + k];
+                }
+
+                for (row = i + 4; row < i + 8; ++row) {
+                    for (k = 0; k < 4; ++k)
+                        tmp[k] = A[row][j + 4 + k];
+                    for (k = 0; k < 4; ++k)
+                        B[j + 4 + k][row] = tmp[k];
+                }
+            }
+        }
+
+        return;
+    }
+
+    for(i = 0; i < N; i += 8){
+        for(j = 0;j < M;j += 8){
+            for(row = i;row < i + 8 && row < N; row++){
+                for(k = 0;k < 8 && j + k < M; k++){
+                    tmp[k] = A[row][j + k];
+                }
+
+                for(k = 0;k < 8 && j + k < M; k++){
+                    B[j + k][row] = tmp[k];
+                }
+            }
+        }
+    }
+}  
 
 /*
  * You can define additional transpose functions below. We've defined

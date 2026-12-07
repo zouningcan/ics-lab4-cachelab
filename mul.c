@@ -22,6 +22,29 @@ int is_mul(int M, int N, int A[N][M], int B[M][N], int C[N][N]);
 char mul_submit_desc[] = "Multiply submission";
 void mul_submit(int M, int N, int A[N][M], int B[M][N], int C[N][N])
 {
+    int tmp[8], sum[8];
+
+    for (int i = 0; i < N; i += 8) {
+        for (int j = 0; j < N; j += 8) {
+            for (int y = 0; y < M; y += 8) {
+                for (int row = i; row < i + 8 && row < N; ++row) {
+                    for (int k = 0; k < 8 && y + k < M; ++k)
+                        tmp[k] = A[row][y + k];
+
+                    for (int col = 0; col < 8 && j + col < N; ++col)
+                        sum[col] = (y == 0) ? 0 : C[row][j + col];
+
+                    for (int k = 0; k < 8 && y + k < M; ++k) {
+                        for (int col = 0; col < 8 && j + col < N; ++col)
+                            sum[col] += tmp[k] * B[y + k][j + col];
+                    }
+
+                    for (int col = 0; col < 8 && j + col < N; ++col)
+                        C[row][j + col] = sum[col];
+                }
+            }
+        }
+    }
 }
 
 /*
